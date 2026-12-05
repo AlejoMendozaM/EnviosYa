@@ -3,11 +3,13 @@ package modelo;
 import java.util.ArrayList;
 
 /**
- * Clase contenedora del sistema: implemente aqui la logica.
- * Use ArrayList para guardar los objetos. Cree en el paquete modelo las demas clases que necesite.
- * NO cambie el nombre ni los parametros de estos metodos: el controlador los usa tal cual.
+ * Clase contenedora del sistema: implemente aqui la logica. Use ArrayList para
+ * guardar los objetos. Cree en el paquete modelo las demas clases que necesite.
+ * NO cambie el nombre ni los parametros de estos metodos: el controlador los
+ * usa tal cual.
  */
 public class CentralEnvios {
+
     private ArrayList<Vehiculo> vehiculos;
     private ArrayList<Paquete> pendientes;
 
@@ -56,7 +58,7 @@ public class CentralEnvios {
         }
         return elegido;
     }
-    
+
     // RF1. Vehiculos - boton "Registrar vehiculo"
     public String registrarVehiculo(String placa, double capacidad) {
         if (placa.isEmpty()) {
@@ -73,6 +75,7 @@ public class CentralEnvios {
         vehiculos.add(nuevo);
         return "Vehiculo " + placa + " registrado exitosamente";
     }
+
     // RF1. Vehiculos - boton "Ver estado"
     public String verEstado() {
         if (vehiculos.isEmpty() && pendientes.isEmpty()) {
@@ -105,10 +108,32 @@ public class CentralEnvios {
 
         return resultado;
     }
+
     // RF2. Registrar paquete - boton "Registrar paquete"
     public String registrarPaquete(String guia, String destino, double peso) {
-        return "registrarPaquete: sin implementar";
+        if (guia.isEmpty() || destino.isEmpty()) {
+            return "ERROR: La guia y el destino son obligatorios";
+        }
+        if (existeGuia(guia)) {
+            return "ERROR: La guia ya existe en el sistema";
+        }
+        if (peso <= 0) {
+            return "ERROR: El peso debe ser mayor que cero";
+        }
+
+        Paquete nuevo = new Paquete(guia, destino, peso);
+        Vehiculo destinoVehiculo = buscarMejorVehiculo(peso);
+
+        if (destinoVehiculo != null) {
+            destinoVehiculo.getPaquetes().add(nuevo);
+            return "Paquete " + guia + " asignado al vehiculo " + destinoVehiculo.getPlaca()
+                    + ". Capacidad libre restante: " + destinoVehiculo.getCapacidadLibre() + " kg";
+        } else {
+            pendientes.add(nuevo);
+            return "No hay vehiculo disponible con capacidad suficiente. Paquete " + guia + " quedo en pendientes";
+        }
     }
+
     // RF3. Enviar vehiculo a taller - boton "Enviar a taller"
     public String enviarATaller(String placa) {
         return "enviarATaller: sin implementar";
