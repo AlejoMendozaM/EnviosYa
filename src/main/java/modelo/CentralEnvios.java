@@ -136,6 +136,43 @@ public class CentralEnvios {
 
     // RF3. Enviar vehiculo a taller - boton "Enviar a taller"
     public String enviarATaller(String placa) {
-        return "enviarATaller: sin implementar";
+        if (placa.isEmpty()) {
+            return "ERROR: La placa es obligatoria";
+        }
+
+        Vehiculo vehiculoTaller = buscarPorPlaca(placa);
+        if (vehiculoTaller == null) {
+            return "ERROR: El vehiculo no existe";
+        }
+        if (vehiculoTaller.getEstado().equalsIgnoreCase("EN TALLER")) {
+            return "ERROR: El vehiculo ya se encuentra en taller";
+        }
+
+        vehiculoTaller.setEstado("EN TALLER");
+        ArrayList<Paquete> aRedistribuir = new ArrayList<>(vehiculoTaller.getPaquetes());
+        vehiculoTaller.getPaquetes().clear();
+        if (aRedistribuir.isEmpty()) {
+            return "Vehiculo " + placa + " enviado a taller. No tenia paquetes cargados.";
+        }
+
+        String detalle = "Vehiculo " + placa + " enviado a taller.\n";
+        int redistribuidos = 0;
+        int aPendientes = 0;
+
+        for (Paquete p : aRedistribuir) {
+            Vehiculo receptor = buscarMejorVehiculo(p.getPeso());
+            if (receptor != null) {
+                receptor.getPaquetes().add(p);
+                redistribuidos++;
+                detalle += "- Paquete " + p.getGuia() + " reasignado a " + receptor.getPlaca() + "\n";
+            } else {
+                pendientes.add(p);
+                aPendientes++;
+                detalle += "- Paquete " + p.getGuia() + " enviado a pendientes\n";
+            }
+        }
+
+        detalle += "Total redistribuidos: " + redistribuidos + " | Total a pendientes: " + aPendientes;
+        return detalle;
     }
 }
